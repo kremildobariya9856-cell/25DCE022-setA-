@@ -1,0 +1,45 @@
+
+public class Main {
+    public static void main(String[] args) {
+        Membership[] members = new Membership[4];
+        members[0] = new BasicMembership("Asha", 3);
+        members[1] = new BasicMembership("Ravi");
+        members[2] = new PremiumMembership("Meera", 6);
+        members[3] = new PremiumMembership("Karan", 12);
+
+        for (Membership member : members) {
+            System.out.println("Created: " + member.receipt());
+        }
+
+        try {
+            new BasicMembership("Tina", 0);
+        } catch (InvalidDurationException e) {
+            System.out.println("Rejected: " + e.getMessage());
+        }
+
+        int[] index = { 2, 2, 3, 0 };
+        int[] days = { 20, 15, 30, 10 };
+
+        for (int i = 0; i < index.length; i++) {
+            Membership member = members[index[i]];
+            if (member instanceof Freezable) {
+                Freezable f = (Freezable) member;
+                try {
+                    f.freeze(days[i]);
+                    System.out.println(member.getName() + ": frozen " + days[i] + " day(s)");
+                } catch (FreezeLimitException e) {
+                    System.out.println(member.getName() + ": " + e.getMessage());
+                }
+            } else {
+                System.out.println(member.getName() + ": freezing not available for " + member.type());
+            }
+        }
+
+        double total = 0;
+        for (Membership member : members) {
+            total += member.totalFee();
+        }
+        System.out.println("Memberships created: " + Membership.getCreated());
+        System.out.println("Total fees: Rs. " + String.format("%.2f", total));
+    }
+}
